@@ -1,0 +1,16 @@
+{
+  "name": "slack-bot-lambda",
+  "version": "1.0.0",
+  "description": "Slack bot for Jira and Datadog analysis",
+  "main": "handler.js",
+  "dependencies": {
+    "@slack/bolt": "^3.14.0",
+    "axios": "^1.6.0",
+    "@aws-sdk/client-dynamodb": "^3.450.0",
+    "@aws-sdk/lib-dynamodb": "^3.450.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.450.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

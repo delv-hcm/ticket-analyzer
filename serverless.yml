@@ -1,0 +1,81 @@
+service: slack-bot-analyzer
+
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${opt:region, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  timeout: 60
+  memorySize: 1536
+  deploymentBucket:
+    name: bucket-deployment-001
+  environment:
+    SLACK_BOT_TOKEN: ${env:SLACK_BOT_TOKEN}
+    SLACK_SIGNING_SECRET: ${env:SLACK_SIGNING_SECRET}
+    JIRA_BASE_URL: ${env:JIRA_BASE_URL}
+    JIRA_USERNAME: ${env:JIRA_USERNAME}
+    JIRA_API_TOKEN: ${env:JIRA_API_TOKEN}
+    DATADOG_API_KEY: ${env:DATADOG_API_KEY}
+    DATADOG_APP_KEY: ${env:DATADOG_APP_KEY}
+    BEDROCK_MODEL_ID: ${env:BEDROCK_MODEL_ID, 'anthropic.claude-3-sonnet-20240229-v1:0'}
+    BEDROCK_MAX_TOKENS: ${env:BEDROCK_MAX_TOKENS, '4000'}
+    BEDROCK_TEMPERATURE: ${env:BEDROCK_TEMPERATURE, '0.2'}
+    ANALYSIS_CACHE_TABLE: ${self:service}-${self:provider.stage}-cache
+
+    APP_VERSION: ${env:APP_VERSION, '1.0.0'}
+    BUILD_NUMBER: ${env:BUILD_NUMBER, 'local'}
+    DEPLOY_TIMESTAMP: ${env:DEPLOY_TIMESTAMP, ''}
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+          Resource:
+            - Fn::GetAtt: [AnalysisCacheTable, Arn]
+        - Effect: Allow
+          Action:
+            - bedrock:InvokeModel
+          Resource:
+            - "arn:aws:bedrock:${self:provider.region}::foundation-model/anthropic.claude-*"
+
+functions:
+  slackBot:
+    handler: lambda/handler.handler
+    events:
+      - http:
+          path: /slack/events
+          method: post
+          cors: true
+    environment:
+      NODE_OPTIONS: "--enable-source-maps"
+
+resources:
+  Resources:
+    AnalysisCacheTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.ANALYSIS_CACHE_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: ticketId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: ticketId
+            KeyType: HASH
+        TimeToLiveSpecification:
+          AttributeName: ttl
+          Enabled: true
+        Tags:
+          - Key: Project
+            Value: SlackBotAnalyzer
+          - Key: Environment
+            Value: ${self:provider.stage}
+          - Key: AI-Model
+            Value: Claude-4

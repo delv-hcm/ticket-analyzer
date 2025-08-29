@@ -1,0 +1,38 @@
+{
+  "name": "jira-analyze",
+  "version": "1.0.0",
+  "description": "Slack bot for intelligent Jira ticket analysis using AWS Bedrock and Datadog integration",
+  "main": "lambda/handler.js",
+  "scripts": {
+    "deploy": "./scripts/deploy.sh",
+    "package": "./scripts/package.sh",
+    "dev": "serverless offline start",
+    "logs": "serverless logs -f slackBot --tail",
+    "remove": "serverless remove",
+    "test": "echo \"No tests specified yet\"",
+    "lint": "eslint lambda/**/*.js",
+    "format": "prettier --write lambda/**/*.js"
+  },
+  "keywords": [
+    "slack",
+    "jira",
+    "datadog",
+    "aws-bedrock",
+    "lambda",
+    "devops",
+    "automation",
+    "ai-analysis"
+  ],
+  "author": "lede0510@gmail.com",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.55.0",
+    "prettier": "^3.1.0",
+    "serverless": "^3.38.0",
+    "serverless-offline": "^13.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}
